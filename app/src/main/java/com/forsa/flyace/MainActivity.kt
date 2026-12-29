@@ -73,7 +73,8 @@ class MainActivity : Activity() {
 
     override fun onResume() { super.onResume(); if (::store.isInitialized) render() }
     private fun render() {
-        val records = store.latest(200)\n        val recentRecords = records.take(40)
+        val records = store.latest(200)
+        val recentRecords = records.take(40)
         val total = store.count()
         if (records.isEmpty()) {
             stats.text = "إجمالي النتائج المحفوظة: " + total + "\nفي انتظار أول نتيجة مقروءة."
@@ -81,11 +82,13 @@ class MainActivity : Activity() {
             return
         }
         val values = records.map { it.multiplier }
-        val under2 = values.count { it < 2.0 }
-        val from2to5 = values.count { it >= 2.0 && it < 5.0 }
-        val over5 = values.count { it >= 5.0 }
-        val report = AnalysisEngine.analyze(values)\n        stats.text = "إجمالي النتائج المحفوظة: " + total + "\\n" + (report?.let { AnalysisEngine.format(it) } ?: "لا توجد بيانات كافية للتحليل") + "\\n\\nتصنيف آخر 40 نتيجة: أقل من 2x: " + under2 + " | 2x إلى أقل من 5x: " + from2to5 + " | 5x فأكثر: " + over5
+        val recentValues = recentRecords.map { it.multiplier }
+        val under2 = recentValues.count { it < 2.0 }
+        val from2to5 = recentValues.count { it >= 2.0 && it < 5.0 }
+        val over5 = recentValues.count { it >= 5.0 }
+        val report = AnalysisEngine.analyze(values)
+        stats.text = "إجمالي النتائج المحفوظة: " + total + "\n" + (report?.let { AnalysisEngine.format(it) } ?: "لا توجد بيانات كافية للتحليل") + "\n\nتصنيف آخر 40 نتيجة: أقل من 2x: " + under2 + " | 2x إلى أقل من 5x: " + from2to5 + " | 5x فأكثر: " + over5
         val date = SimpleDateFormat("MM-dd HH:mm:ss", Locale.US)
-        history.text = "أحدث النتائج:\n" + records.joinToString("\n") { String.format(Locale.US, "%.2fx", it.multiplier) + " • " + date.format(Date(it.capturedAt)) }
+        history.text = "أحدث النتائج:\n" + recentRecords.joinToString("\n") { String.format(Locale.US, "%.2fx", it.multiplier) + " • " + date.format(Date(it.capturedAt)) }
     }
 }
