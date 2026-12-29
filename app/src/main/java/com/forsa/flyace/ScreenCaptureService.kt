@@ -78,13 +78,13 @@ class ScreenCaptureService : Service() {
             worker = HandlerThread("FlyaceOCR").also { it.start() }
             handler = Handler(worker!!.looper)
             reader!!.setOnImageAvailableListener({ source -> processFrame(source) }, handler)
+            projection!!.registerCallback(object : MediaProjection.Callback() {
+                override fun onStop() { stopCapture() }
+            }, handler)
             display = projection!!.createVirtualDisplay(
                 "FLYACE-analysis", width, height, metrics.densityDpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader!!.surface, null, handler
             )
-            projection!!.registerCallback(object : MediaProjection.Callback() {
-                override fun onStop() { stopCapture() }
-            }, handler)
             updateNotification("المراقبة تعمل — تحليل الجزء السفلي من الشاشة")
         } catch (_: Exception) {
             stopCapture()
