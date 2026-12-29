@@ -73,7 +73,7 @@ class MainActivity : Activity() {
 
     override fun onResume() { super.onResume(); if (::store.isInitialized) render() }
     private fun render() {
-        val records = store.latest(40)
+        val records = store.latest(200)\n        val recentRecords = records.take(40)
         val total = store.count()
         if (records.isEmpty()) {
             stats.text = "إجمالي النتائج المحفوظة: " + total + "\nفي انتظار أول نتيجة مقروءة."
