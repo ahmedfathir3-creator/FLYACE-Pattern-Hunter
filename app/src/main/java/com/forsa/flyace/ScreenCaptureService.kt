@@ -104,9 +104,10 @@ class ScreenCaptureService : Service() {
             if (bitmap == null) { busy.set(false); return }
             // Conservative initial ROI: lower 32% only; exact game-strip calibration remains required.
             val top = (bitmap.height * 0.68f).toInt()
-            crop = Bitmap.createBitmap(bitmap, 0, top, bitmap.width, max(1, bitmap.height - top))
+            val cropBitmap = Bitmap.createBitmap(bitmap, 0, top, bitmap.width, max(1, bitmap.height - top))
+            crop = cropBitmap
             bitmap.recycle()
-            recognizer.process(InputImage.fromBitmap(crop, 0))
+            recognizer.process(InputImage.fromBitmap(cropBitmap, 0))
                 .addOnSuccessListener { result ->
                     val candidates = Regex("(?i)(\\d{1,5}(?:[.,]\\d{1,2})?)\\s*[x×]")
                         .findAll(result.text)
